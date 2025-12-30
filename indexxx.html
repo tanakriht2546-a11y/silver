@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Surprise for You! ✨</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom right, #fce4ec, #e0f2f7); /* ชมพูฟ้าพาสเทล */
+            font-family: 'Sukhumvit Set', 'Arial', sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+            transition: background 0.5s ease-in-out;
+        }
+
+        /* --- กล่องปริศนา (หน้าแรก) --- */
+        .intro-card {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 85%;
+            max-width: 400px;
+            transition: all 0.5s ease-in-out;
+            transform: scale(1);
+            opacity: 1;
+        }
+        .intro-card.hidden {
+            transform: scale(0.8);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .intro-card h1 {
+            color: #d81b60; /* ชมพูเข้ม */
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        .intro-card p {
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+        .mystery-box {
+            width: 120px;
+            height: 120px;
+            background: #ff7043; /* ส้มหวานๆ */
+            border-radius: 25px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4em;
+            color: white;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+        .mystery-box:hover {
+            transform: translateY(-5px) scale(1.05);
+            background: #ff5722;
+        }
+
+        /* --- การ์ดคำถาม (เด้งมาทีหลัง) --- */
+        .question-card {
+            text-align: center;
+            background: white;
+            padding: 40px 20px;
+            border-radius: 40px;
+            box-shadow: 0 15px 35px rgba(255, 105, 180, 0.2);
+            width: 85%;
+            max-width: 400px;
+            position: absolute; /* ให้อยู่ทับกัน */
+            transform: scale(0); /* ซ่อนไว้ก่อน */
+            opacity: 0;
+            transition: all 0.5s ease-in-out;
+        }
+        .question-card.active {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .question-card .emoji {
+            font-size: 70px;
+            margin-bottom: 20px;
+            display: block;
+        }
+        .question-card h2 {
+            font-size: 26px;
+            color: #ff4d8d;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            position: relative;
+            height: 140px; /* เว้นที่ให้ปุ่ม No วิ่ง */
+        }
+
+        button {
+            width: 200px;
+            height: 55px;
+            border-radius: 30px;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            transition: 0.2s;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent; /* ลบไฮไลท์สีฟ้าเวลาจิ้ม */
+        }
+
+        #yesBtn {
+            background: #ff4d8d; /* ชมพูเข้ม */
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 77, 141, 0.4);
+            z-index: 10; /* ให้ปุ่ม Yes อยู่ด้านบน */
+        }
+
+        #noBtn {
+            background: #f0f0f0;
+            color: #999;
+            position: absolute; /* ให้ปุ่ม No วิ่งได้ */
+            top: 70px; /* ตำแหน่งเริ่มต้น */
+        }
+
+        /* เอฟเฟกต์หัวใจกระจาย */
+        .celebrate {
+            font-size: 20px;
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            animation: fadeOutUp 2s forwards;
+        }
+        @keyframes fadeOutUp {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(-50px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="intro-card" id="introCard">
+        <h1>สวัสดีครับพอดีมีเรื่องจะถาม✨</h1>
+        <p>ลองกดเปิดกล่องนี้ดูสิคั้บบบ</p>
+        <div class="mystery-box" id="openBox">
+            🎁
+        </div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+        <img id="icon" src="https://i.postimg.cc/YqsSwC9Y/646c296db0a32445c92245e60a7fc38e.jpg" style="width: 100px; height: 100px; border-radius: 50%; margin-bottom: 20px; object-face: cover;">
+        <h2 id="questionText"><br>เป็นแฟนกับเรามั้ยย?</h2>
+        <div class="btn-group">
+            <button id="yesBtn">เป็นสิ!❤️</button>
+            <button id="noBtn">อาจจะยัง❌</button>
+        </div>
+    </div>
+
+    <script>
+        const introCard = document.getElementById('introCard');
+        const openBox = document.getElementById('openBox');
+        const questionCard = document.getElementById('questionCard');
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const questionText = document.getElementById('questionText');
+        const icon = document.getElementById('icon');
+
+        // เมื่อกดเปิดกล่อง
+        openBox.addEventListener('click', () => {
+            introCard.classList.add('hidden'); // ซ่อนกล่อง
+            
+            // รอให้กล่องหายไปก่อนแล้วค่อยแสดงการ์ดคำถาม
+            setTimeout(() => {
+                questionCard.classList.add('active'); // แสดงการ์ดคำถาม
+                // เพิ่มการเปลี่ยนพื้นหลังหลังเปิดกล่อง
+                document.body.style.background = 'linear-gradient(to bottom right, #f3e5f5, #e0f7fa)';
+                // สร้างหัวใจกระจายเล็กน้อยตอนเปิดกล่อง
+                for(let i=0; i<10; i++) {
+                    createCelebrationElement('sparkle');
+                }
+            }, 500); // 0.5 วินาที
+        });
+
+        // ปุ่ม "ไม่เป็น" วิ่งหนี
+        let noBtnMoved = false;
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // ป้องกันการกดปุ่มจริง (ถ้าปุ่มถูกกด)
+            moveNoButton();
+            noBtnMoved = true;
+        });
+        noBtn.addEventListener('mouseover', () => {
+             // เฉพาะบน Desktop ที่ mouseover ถึงจะทำงาน ถ้ากดไปแล้วจะไม่ทำงานซ้ำ
+            if (!noBtnMoved) { 
+                moveNoButton();
+            }
+        });
+
+        function moveNoButton() {
+            const containerRect = questionCard.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            // คำนวณขอบเขตที่ปุ่มสามารถวิ่งได้ภายใน container
+            const minX = containerRect.left + 20; // 20px padding from container edge
+            const maxX = containerRect.right - btnRect.width - 20;
+            const minY = containerRect.top + 20;
+            const maxY = containerRect.bottom - btnRect.height - 20;
+            
+            let newX = Math.random() * (maxX - minX) + minX;
+            let newY = Math.random() * (maxY - minY) + minY;
+
+            noBtn.style.left = `${newX}px`;
+            noBtn.style.top = `${newY}px`;
+        }
+
+        // เมื่อกด "เป็นสิ!"
+        yesBtn.addEventListener('click', () => {
+            questionText.innerHTML = "ถือว่าตกลงเเล้วววนะ<br>น่ารักที่สุดเลยคั้บบ❤️✨";
+            icon.innerHTML = "👩‍❤️‍👨";
+            noBtn.style.display = 'none'; // ซ่อนปุ่มไม่
+            yesBtn.style.transform = 'scale(1.2)'; // ขยายปุ่ม Yes
+            yesBtn.innerHTML = "รักนะจุ๊บมั๊วววว";
+            
+            // สร้างหัวใจกระจายเยอะๆ
+            for(let i=0; i<40; i++) {
+                setTimeout(() => createCelebrationElement('heart'), i * 70);
+            }
+        });
+
+        function createCelebrationElement(type) {
+            const element = document.createElement('div');
+            element.classList.add('celebrate');
+            if (type === 'heart') {
+                element.innerHTML = '💖';
+                element.style.animationDuration = (2 + Math.random() * 1) + 's';
+                element.style.fontSize = (20 + Math.random() * 10) + 'px';
+            } else if (type === 'sparkle') {
+                element.innerHTML = '✨';
+                element.style.animationDuration = (1 + Math.random() * 0.5) + 's';
+                element.style.fontSize = (15 + Math.random() * 5) + 'px';
+            }
+            
+            element.style.left = Math.random() * 100 + 'vw';
+            element.style.top = Math.random() * 100 + 'vh';
+            element.style.opacity = Math.random() * 0.7 + 0.3; // Random opacity
+            document.body.appendChild(element);
+            
+            setTimeout(() => element.remove(), parseFloat(element.style.animationDuration) * 1000);
+        }
+    </script>
+</body>
+</html>
